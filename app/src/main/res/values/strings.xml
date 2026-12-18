@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">小米小窗增强</string>
+    <string name="module_desc">解除多小窗上限与黑名单，贴边强制前台，通知点击与跨应用跳转均以小窗打开（Android 16+）</string>
+</resources>
