@@ -10,8 +10,8 @@ android {
         applicationId = "cn.pylin.xmxczq"
         minSdk = 36
         targetSdk = 36
-        versionCode = 26121801
-        versionName = "v0.1.0"
+        versionCode = 26121901
+        versionName = "v0.1.1"
     }
 
     signingConfigs {

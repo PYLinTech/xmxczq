@@ -18,10 +18,12 @@
 
 ## 核心判定逻辑
 
-通知点击与跨应用跳转共用唯一白名单：**目标包具备桌面启动入口（`ACTION_MAIN` + `CATEGORY_LAUNCHER`）**，判定结果按进程内存缓存。
+通知小窗与跨应用跳转共用唯一白名单：**目标包具备桌面启动入口（`ACTION_MAIN` + `CATEGORY_LAUNCHER`）**，判定结果按进程内存缓存。
 
-- 通知路径：点击通知直接走原生小窗选项，不受目标是否为当前前台应用限制。
-- 跨应用路径：跳过桌面（动态解析 `CATEGORY_HOME`）、Shell、SystemUI 发起的启动及同包名内跳转；其余仅目标有桌面图标时注入小窗，系统弹窗、选择器、互传面板、设置子页等无图标组件天然放行。
+- 通知路径（SystemUI 源头直出）：
+  - 点击：`StatusBarNotificationActivityStarter.startNotificationIntent` 捕获通知 `PendingIntent` 引用，在 `PendingIntent.sendAndReturnResult` 以指针 `==` 命中后直接 `Bundle.putAll` 注入原生小窗参数（无损保留原 BAL / 显示屏参数，零闪屏、不误伤磁贴与媒体卡片），并放开 `MiuiMultiWindowUtils.getActivityOptions` 全重载。
+  - 下拉：解锁 `ExpandableNotificationRowInjector`（`canSlide` 字段与方法）及 `NotificationSettingsManager` 滑动限制，任意通知均可下拉进小窗。
+- 跨应用路径（`system_server` `startActivityUnchecked` 切点）：直接复用系统解析完毕的 `ActivityRecord` 状态，跳过同包名跳转、所有待回调启动（`r.resultTo != null`，含直接与多跳 `FLAG_ACTIVITY_FORWARD_RESULT` 接力）、桌面（`sourceRecord.isActivityTypeHome()`）、SystemUI 及透明/弹窗页（`!r.occludesParent()`）；其余仅目标有桌面图标时注入小窗并保留原 `launchDisplayId` 与双侧 BAL 参数。
 
 ## 构建
 
